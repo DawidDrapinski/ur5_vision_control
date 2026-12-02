@@ -21,6 +21,7 @@ setup(
     entry_points={
         'console_scripts': [
             'camera_node = ur5_vision_control.camera_node:main',
+            'ur5_controller_node = ur5_vision_control.ur5_controller_node:main',
         ],
     },
 )
