@@ -4,27 +4,23 @@ package_name = 'ur5_vision_control'
 
 setup(
     name=package_name,
-    version='0.0.0',
+    version='0.0.1',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
     ],
-    package_data={'': ['py.typed']},
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='DawidDrapinski',
-    maintainer_email='dawi.drapinsky@gmail.com',
-    description='TODO: Package description',
+    maintainer_email='DawidDrapinski@users.noreply.github.com',
+    description='Sterowanie robotem UR5 na podstawie obrazu z kamery i punktu klikniecia.',
     license='MPL-2.0',
-    extras_require={
-        'test': [
-            'pytest',
-        ],
-    },
+    tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+            'camera_node = ur5_vision_control.camera_node:main',
         ],
     },
 )
