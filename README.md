@@ -1,110 +1,55 @@
 # ur5_vision_control
 
-Paczka ROS 2 (Lyrical) umożliwiająca sterowanie obrotem podstawy robota Universal Robots UR5 na podstawie kliknięć myszą w oknie obrazu kamery.
+Projekt w ROS 2 do sterowania obrotem podstawy robota UR5 na podstawie kliknięć myszą w oknie kamery.
 
----
+## Co trzeba pobrać
 
-## 1. Wymagane pakiety do pobrania
+Potrzebne pakiety do zainstalowania na Ubuntu (przy założeniu, że jest już ROS 2 i Docker):
 
-Przed uruchomieniem projektu na czystym systemie Ubuntu z zainstalowanym **ROS 2** oraz **Dockerem** należy pobrać wymagane pakiety (pojedyncze komendy):
+sudo apt update
+sudo apt install -y ros-$ROS_DISTRO-ur-robot-driver
+sudo apt install -y ros-$ROS_DISTRO-ur-client-library
+sudo apt install -y python3-opencv
+sudo apt install -y python3-colcon-common-extensions
+sudo apt install -y git
 
-1. Odświeżenie listy pakietów systemowych:
+## Instalacja projektu
 
-    sudo apt update
+1. Tworzymy folder roboczy i wchodzimy do src:
+mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
 
-2. Pobranie sterownika robotów Universal Robots dla ROS 2 (`ur_robot_driver`):
+2. Klonujemy repozytorium:
+git clone <LINK_DO_REPOZYTORIUM>
 
-    sudo apt install -y ros-$ROS_DISTRO-ur-robot-driver
+3. Wracamy do głównego katalogu, budujemy paczkę i ładujemy środowisko:
+cd ~/ros2_ws
+colcon build --packages-select ur5_vision_control
+source ~/ros2_ws/install/setup.bash
 
-3. Pobranie biblioteki klienckiej ze skryptem uruchamiającym symulator URSim:
+## Konfiguracja URSim (jednorazowo)
 
-    sudo apt install -y ros-$ROS_DISTRO-ur-client-library
+1. Odpalamy symulator:
+ros2 run ur_client_library start_ursim.sh -m ur5
 
-4. Pobranie pakietu OpenCV dla Pythona do obsługi okna kamery:
+2. Wchodzimy w przeglądarce na http://192.168.56.101:6080/vnc.html.
+3. W ustawieniach URCaps (Installation -> URCaps -> External Control) wpisujemy Host IP 192.168.56.1 oraz port 50002.
+4. W zakładce Program dodajemy bloczek External Control i zapisujemy program.
 
-    sudo apt install -y python3-opencv
+## Uruchomienie
 
-5. Pobranie narzędzia `colcon` do budowania paczek ROS 2:
+Najpierw w jednym terminalu włączamy symulator i klikamy w przeglądarce zasilanie robota (ON -> START) oraz Play przy programie z External Control:
+ros2 run ur_client_library start_ursim.sh -m ur5
 
-    sudo apt install -y python3-colcon-common-extensions
+W drugim terminalu odpalamy cały projekt (sterownik, RViz i nasze węzły):
+ros2 launch ur5_vision_control ur5_vision.launch.py
 
-6. Pobranie narzędzia `git` do klonowania repozytorium:
+Na prawdziwym robocie w laboratorium podajemy jego IP:
+ros2 launch ur5_vision_control ur5_vision.launch.py robot_ip:=<IP_ROBOTA>
 
-    sudo apt install -y git
+## Jak to działa
 
----
-
-## 2. Struktura katalogów i instalacja projektu
-
-W ROS 2 paczki umieszcza się wewnątrz katalogu `src` w przestrzeni roboczej (`~/ros2_ws/src`):
-
-1. Utworzenie katalogu workspace i folderu źródłowego `src`:
-
-    mkdir -p ~/ros2_ws/src
-
-2. Wejście do folderu `src`:
-
-    cd ~/ros2_ws/src
-
-3. Pobranie (sklonowanie) repozytorium z GitHuba:
-
-    git clone <LINK_DO_REPOZYTORIUM_NA_GITHUBIE>
-
-4. Powrót do głównego katalogu workspace:
-
-    cd ~/ros2_ws
-
-5. Zbudowanie paczki `ur5_vision_control`:
-
-    colcon build --packages-select ur5_vision_control
-
-6. Załadowanie zbudowanego środowiska do terminala:
-
-    source ~/ros2_ws/install/setup.bash
-
----
-
-## 3. Jednorazowa konfiguracja URCaps w symulatorze URSim
-
-Aby symulator URSim mógł odbierać komendy ruchu z ROS 2, musi mieć skonfigurowany dodatek **External Control URCap**:
-
-1. Uruchom kontener z symulatorem URSim dla modelu UR5:
-
-    ros2 run ur_client_library start_ursim.sh -m ur5
-
-2. Otwórz w przeglądarce adres `[http://192.168.56.101:6080/vnc.html](http://192.168.56.101:6080/vnc.html)`.
-3. W prawym górnym rogu panelu wejdź w **Hamburger Menu (≡) -> Settings -> System -> URCaps** i upewnij się, że na liście znajduje się **External Control**.
-4. Przejdź do zakładki **Installation -> URCaps -> External Control** i ustaw:
-   * **Host IP:** `192.168.56.1` (lub adres IP hosta z `hostname -I`),
-   * **Custom port:** `50002`.
-5. Przejdź do zakładki **Program -> URCaps**, dodaj bloczek **External Control** do drzewa programu i zapisz program (np. jako `ros_control.urp`).
-
----
-
-## 4. Kolejność uruchamiania systemu
-
-Uruchomienie całego układu wymaga **2 kroków** w dwóch osobnych terminalach:
-
-1. **Terminal 1 – uruchomienie symulatora URSim i włączenie robota:**
-
-    ros2 run ur_client_library start_ursim.sh -m ur5
-
-   * Otwórz w przeglądarce `[http://192.168.56.101:6080/vnc.html](http://192.168.56.101:6080/vnc.html)`.
-   * Kliknij czerwony przycisk zasilania w lewym dolnym rogu -> **ON** -> **START** (kontrolka zmieni kolor na zielony `Normal`).
-   * W zakładce **Program** wczytaj program z bloczkiem **External Control** i naciśnij **Play** na dole ekranu.
-
-2. **Terminal 2 – uruchomienie sterownika ROS 2, RViz oraz węzłów projektu:**
-
-    ros2 launch ur5_vision_control ur5_vision.launch.py
-
-   *(W przypadku uruchomienia na fizycznym robocie UR5 podaj jego adres IP: `ros2 launch ur5_vision_control ur5_vision.launch.py robot_ip:=<ADRES_IP_ROBOTA>`.)*
-
----
-
-## 5. Krótki opis działania
-
-System składa się z trzech współpracujących warstw komunikujących się poprzez tematy (topics) ROS 2:
-
-* **Moduł wizyjny (`camera_node`):** otwiera okno podglądu obrazu (`camera`) w OpenCV i nasłuchuje kliknięć lewym przyciskiem myszy. Po kliknięciu rysuje zielony znacznik oraz publikuje współrzędne `(x, y)` na temat **`/point`** (`geometry_msgs/msg/Point`).
-* **Moduł decyzyjny i generator trajektorii (`ur5_controller_node`):** subskrybuje **`/point`** oraz **`/joint_states`**. Porównuje współrzędną pionową `Y` kliknięcia z połową wysokości okna: kliknięcie w górną połowę wyznacza obrót podstawy (`shoulder_pan_joint`) w prawo (`+1.8 rad`), a w dolną – w lewo (`-1.8 rad`), przy zachowaniu aktualnego położenia pozostałych 5 przegubów. Czas przejazdu obliczany jest proporcjonalnie do odległości kątowej (stała prędkość `0.6 rad/s`), a wynikowa trajektoria `trajectory_msgs/msg/JointTrajectory` publikowana jest na temat **`/joint_trajectory_controller/joint_trajectory`**.
-* **Warstwa wykonawcza (`ur_robot_driver` + URSim / UR5):** kontroler `joint_trajectory_controller` przekazuje zadaną trajektorię poprzez interfejs zwrotny (`External Control` na porcie `50002`) do symulatora URSim lub fizycznego robota UR5, a bieżąca pozycja ramienia jest wizualizowana w **RViz**.
+Program składa się z dwóch węzłów i pliku launch:
+- camera_node pobiera obraz z kamery USB, pokazuje go w oknie i po kliknięciu myszką wysyła współrzędne (x, y) na temat /point.
+- ur5_controller_node odbiera punkt z /point oraz aktualną pozycję przegubów z /joint_states. Jeśli kliknięcie było w górnej połowie okna, obraca podstawę robota (shoulder_pan_joint) w jedną stronę, a jeśli w dolnej, to w drugą. Gotową trajektorię wysyła na /joint_trajectory_controller/joint_trajectory.
+- ur5_vision.launch.py uruchamia wszystko jedną komendą razem ze sterownikiem UR5 i RVizem.
