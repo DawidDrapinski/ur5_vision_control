@@ -1,3 +1,5 @@
+import os
+from glob import glob
 from setuptools import find_packages, setup
 
 package_name = 'ur5_vision_control'
@@ -10,13 +12,14 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='DawidDrapinski',
-    maintainer_email='DawidDrapinski@users.noreply.github.com',
-    description='Sterowanie robotem UR5 na podstawie obrazu z kamery i punktu klikniecia.',
-    license='MPL-2.0',
+    maintainer='student',
+    maintainer_email='student@todo.todo',
+    description='Sterowanie robotem UR5 za pomoca klikniec w oknie kamery',
+    license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
